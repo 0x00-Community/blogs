@@ -11,7 +11,7 @@ Blog posts of the 0x00 Community, written in [MDX](https://mdxjs.com/).
 | `blogs/<slug>/index.<lang>.mdx` | One post per folder, one file per language (`index.en.mdx`, `index.zh-CN.mdx`); `<slug>` is kebab-case (`a-z`, `0-9`, `-`) |
 | `blogs/<slug>/assets/` | Images / videos used by that post, referenced with relative paths |
 | `blogs/<slug>/refs/` | Source files embedded in the post with Obsidian syntax: `![[refs/relay.rs]]` |
-| `authors/<id>.yml` | One file per author: `name`, `email`, `github`, `bio` |
+| `authors/<id>.yml` | One file per author: `name`, `github`, `bio`, and optionally `email` |
 | `check/` | Check, build and sync scripts: run the check locally before merging |
 
 ## 👤 Authors
@@ -20,7 +20,7 @@ Before your first post, add `authors/<id>.yml` (see [`authors/jabberwocky238.yml
 
 ```yaml
 name: Your Name
-email: you@example.com     # or a list of addresses
+email: you@example.com     # optional; or a list of addresses
 github: https://github.com/your-github-id
 bio: |
   A few words about yourself.

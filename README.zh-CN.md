@@ -11,7 +11,7 @@
 | `blogs/<slug>/index.<lang>.mdx` | 一篇文章一个文件夹，每种语言一个文件（`index.zh-CN.mdx`、`index.en.mdx`）；`<slug>` 用短横线小写（`a-z`、`0-9`、`-`） |
 | `blogs/<slug>/assets/` | 该文章用到的图片 / 视频，用相对路径引用 |
 | `blogs/<slug>/refs/` | 文章引用的源码文件，用 Obsidian 语法嵌入：`![[refs/relay.rs]]` |
-| `authors/<id>.yml` | 一位作者一个文件：`name`、`email`、`github`、`bio` |
+| `authors/<id>.yml` | 一位作者一个文件：`name`、`github`、`bio`，`email` 可选 |
 | `check/` | 检查、编译与同步脚本；合并前在本地运行检查 |
 
 ## 👤 作者
@@ -20,7 +20,7 @@
 
 ```yaml
 name: 你的名字
-email: you@example.com     # 多个邮箱写成列表
+email: you@example.com     # 可选；多个邮箱写成列表
 github: https://github.com/你的-github-id
 bio: |
   一段自我介绍。
