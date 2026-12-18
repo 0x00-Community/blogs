@@ -3,7 +3,7 @@
 # A pull request from a fork gets no secrets: a maintainer reads it, then runs this workflow by hand with its number.
 #
 # The build runs the posts' own code (MDX), so it gets no secret and no write access. The sync runs in a separate
-# job, from this repository's main branch, and only reads the build's output.
+# job and only reads the build's output; for a fork's pull request it runs main's script, not the fork's.
 name: Sync
 
 on:
@@ -69,9 +69,11 @@ jobs:
     env:
       SITE: ${{ matrix.target == 'production' && 'https://0x00.community' || vars.BLOG_STAGING_URL || 'https://dev.0x00.community' }}
     steps:
+      # A fork's pull request (run by hand) is synced with main's script; a branch of this repository is trusted already,
+      # since anyone who can push one can change this workflow, so it uses its own.
       - uses: actions/checkout@v4
         with:
-          ref: main
+          ref: ${{ github.event_name == 'workflow_dispatch' && 'main' || github.sha }}
           persist-credentials: false
       - uses: actions/download-artifact@v4
         with:
