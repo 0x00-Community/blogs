@@ -1,0 +1,104 @@
+# Compiles the posts and syncs them into the site: a pull request from a branch of this repository goes to the
+# staging site, with a comment linking the posts it changes; a push to main goes to both staging and production.
+# A pull request from a fork gets no secrets: a maintainer reads it, then runs this workflow by hand with its number.
+#
+# The build runs the posts' own code (MDX), so it gets no secret and no write access. The sync runs in a separate
+# job and only reads the build's output; for a fork's pull request it runs main's script, not the fork's.
+name: Sync
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      pr:
+        description: Pull request number to sync to the staging site
+        required: true
+        type: number
+
+# One sync at a time: staging is shared by every pull request and by main.
+concurrency:
+  group: blog-sync
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    outputs:
+      changed: ${{ steps.changed.outputs.slugs }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'workflow_dispatch' && format('refs/pull/{0}/head', inputs.pr) || '' }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
+        working-directory: check
+      - run: bun run check
+        working-directory: check
+      - run: bun run build
+        working-directory: check
+      - id: changed
+        if: github.event_name != 'push'
+        run: |
+          base=$(git merge-base HEAD origin/main)
+          slugs=$(git diff --name-only "$base" HEAD -- blogs | cut -d/ -f2 | sort -u | tr '\n' ' ')
+          echo "slugs=$slugs" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: out
+          path: out
+          retention-days: 3
+
+  sync:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+    strategy:
+      matrix:
+        target: ${{ github.event_name == 'push' && fromJSON('["staging","production"]') || fromJSON('["staging"]') }}
+    env:
+      SITE: ${{ matrix.target == 'production' && 'https://0x00.community' || vars.BLOG_STAGING_URL || 'https://dev.0x00.community' }}
+    steps:
+      # A fork's pull request (run by hand) is synced with main's script; a branch of this repository is trusted already,
+      # since anyone who can push one can change this workflow, so it uses its own.
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'workflow_dispatch' && 'main' || github.sha }}
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: out
+          path: out
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
+        working-directory: check
+      - run: bun run sync
+        working-directory: check
+        env:
+          BLOG_SYNC_URL: ${{ env.SITE }}
+          BLOG_SYNC_TOKEN: ${{ matrix.target == 'production' && secrets.BLOG_SYNC_TOKEN || secrets.BLOG_SYNC_TOKEN_DEV }}
+      - name: Link the preview in the pull request
+        if: github.event_name != 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number || inputs.pr }}
+          SLUGS: ${{ needs.build.outputs.changed }}
+        run: |
+          {
+            echo "Synced to the staging site: $SITE/blog/"
+            for slug in $SLUGS; do
+              [ -n "$(ls out/posts/"$slug".*.json 2>/dev/null)" ] && echo "- $SITE/blog/$slug/"
+            done
+          } > comment.md
+          gh pr comment "$PR" --repo "$GITHUB_REPOSITORY" --edit-last --body-file comment.md \
+            || gh pr comment "$PR" --repo "$GITHUB_REPOSITORY" --body-file comment.md

@@ -3,12 +3,25 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "check": "bun run check.ts"
+    "check": "bun run check.ts",
+    "build": "bun run build.ts",
+    "sync": "bun run sync.ts"
   },
   "dependencies": {
     "@mdx-js/mdx": "^3.1.0",
+    "@shikijs/rehype": "^4.6.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "rehype-slug": "^6.0.0",
     "remark-frontmatter": "^5.0.0",
     "remark-gfm": "^4.0.1",
+    "unist-util-visit": "^5.2.0",
+    "vfile": "^6.0.3",
     "yaml": "^2.8.1"
+  },
+  "devDependencies": {
+    "@types/hast": "^3.0.5",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0"
   }
 }
