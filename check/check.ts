@@ -60,6 +60,7 @@ function checkFrontmatter(file: string, source: string, lang: string) {
   else if ("lang" in fm && fm.lang !== lang) report(file, `frontmatter: lang "${fm.lang}" does not match file name (${lang})`);
   if ("status" in fm && !STATUSES.includes(fm.status as (typeof STATUSES)[number]))
     report(file, `frontmatter: status must be one of ${STATUSES.join(", ")}`);
+  if ("featured" in fm && typeof fm.featured !== "boolean") report(file, "frontmatter: featured must be true or false");
   if ("draft" in fm) report(file, 'frontmatter: "draft" is replaced by "status: draft"');
 }
 

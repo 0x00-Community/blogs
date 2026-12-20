@@ -39,6 +39,7 @@ tags: [rust, gc]          # optional
 summary: One sentence shown in listings.
 lang: en                  # en | zh-CN
 status: draft             # draft | staged | release | archive
+featured: true            # optional: among the featured articles on the home page
 ---
 
 Markdown (with GFM tables, task lists…) plus JSX when you need it.

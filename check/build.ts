@@ -55,6 +55,7 @@ export interface Post {
   authors: Author[];
   tags: string[];
   status: "staged" | "release" | "archive";
+  featured: boolean;
   html: string;
   toc: Heading[];
 }
@@ -146,6 +147,7 @@ export async function build(): Promise<{ posts: Post[]; assets: string[] }> {
         authors: fm.authors.map((id: string) => people.get(id)!),
         tags: fm.tags ?? [],
         status: fm.status,
+        featured: fm.featured === true,
         ...(await render(file, slug, raw)),
       });
     }
