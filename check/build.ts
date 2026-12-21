@@ -56,6 +56,7 @@ export interface Post {
   tags: string[];
   status: "staged" | "release" | "archive";
   featured: boolean;
+  series?: { slug: string; title: string; order: number };
   html: string;
   toc: Heading[];
 }
@@ -148,6 +149,7 @@ export async function build(): Promise<{ posts: Post[]; assets: string[] }> {
         tags: fm.tags ?? [],
         status: fm.status,
         featured: fm.featured === true,
+        ...(fm.series ? { series: { slug: fm.series.slug, title: fm.series.title, order: fm.series.order } } : {}),
         ...(await render(file, slug, raw)),
       });
     }

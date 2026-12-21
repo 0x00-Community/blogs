@@ -61,6 +61,13 @@ function checkFrontmatter(file: string, source: string, lang: string) {
   if ("status" in fm && !STATUSES.includes(fm.status as (typeof STATUSES)[number]))
     report(file, `frontmatter: status must be one of ${STATUSES.join(", ")}`);
   if ("featured" in fm && typeof fm.featured !== "boolean") report(file, "frontmatter: featured must be true or false");
+  if ("series" in fm) {
+    const s = fm.series as Record<string, unknown> | null;
+    const ok =
+      !!s && typeof s === "object" && typeof s.slug === "string" && SLUG.test(s.slug) && isNonEmptyString(s.title) &&
+      Number.isInteger(s.order) && (s.order as number) >= 1;
+    if (!ok) report(file, "frontmatter: series must be { slug: a-folder-style-slug, title: text, order: 1 or more }");
+  }
   if ("draft" in fm) report(file, 'frontmatter: "draft" is replaced by "status: draft"');
 }
 

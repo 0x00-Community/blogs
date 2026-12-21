@@ -40,6 +40,7 @@ summary: 列表里显示的一句话简介。
 lang: zh-CN               # en | zh-CN
 status: draft             # draft | staged | release | archive
 featured: true            # 可选：放进网站首页的精选文章
+series: { slug: my-series, title: 系列标题, order: 1 }  # 可选：系列的第 1 篇
 ---
 
 正文是 Markdown（支持 GFM 表格、任务列表等），需要时可以写 JSX。
